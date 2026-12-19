@@ -1,0 +1,227 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-fraunces: 'Fraunces', Georgia, serif;
+  --font-plus-jakarta: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-caveat: 'Caveat', cursive;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #4b1115;
+    color: #1f1814;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #7f1d1d;
+    color: #ffffff;
+  }
+}
+
+.borde-correo-aereo {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #7f1d1d 0px,
+    #7f1d1d 14px,
+    #faf5ec 14px,
+    #faf5ec 22px,
+    #16382b 22px,
+    #16382b 36px,
+    #faf5ec 36px,
+    #faf5ec 44px
+  );
+}
+
+.postal-sello {
+  position: relative;
+  padding: 12px;
+  background-color: #fffdf9;
+  background-image:
+    radial-gradient(circle at 0 50%, #16382b 5px, transparent 5.5px),
+    radial-gradient(circle at 100% 50%, #16382b 5px, transparent 5.5px),
+    radial-gradient(circle at 50% 0, #16382b 5px, transparent 5.5px),
+    radial-gradient(circle at 50% 100%, #16382b 5px, transparent 5.5px),
+    repeating-linear-gradient(
+      -45deg,
+      #7f1d1d 0px,
+      #7f1d1d 12px,
+      #faf5ec 12px,
+      #faf5ec 20px,
+      #16382b 20px,
+      #16382b 32px,
+      #faf5ec 32px,
+      #faf5ec 40px
+    );
+  background-size:
+    12px 18px,
+    12px 18px,
+    18px 12px,
+    18px 12px,
+    auto;
+  background-position:
+    left top,
+    right top,
+    left top,
+    left bottom,
+    center;
+  background-repeat:
+    repeat-y,
+    repeat-y,
+    repeat-x,
+    repeat-x,
+    no-repeat;
+}
+
+.fondo-papel-calido {
+  background-color: #4b1115;
+  background-image:
+    /* Viñeta cálida sutil para enfocar las tarjetas */
+    radial-gradient(ellipse 80% 70% at 50% 45%, transparent 45%, rgba(22, 6, 8, 0.52) 100%),
+    /* Grano diagonal de lana tejida (efecto sarga más fino) */
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 245, 230, 0.05) 0px,
+      rgba(255, 245, 230, 0.05) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(0, 0, 0, 0.08) 0px,
+      rgba(0, 0, 0, 0.08) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    /* Hilos finos dorados (latón) y crema a escala reducida (ciclo 60px) */
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 29px,
+      rgba(201, 138, 44, 0.48) 29px,
+      rgba(201, 138, 44, 0.48) 30.5px,
+      transparent 30.5px,
+      transparent 59px,
+      rgba(250, 245, 236, 0.22) 59px,
+      rgba(250, 245, 236, 0.22) 60px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 29px,
+      rgba(201, 138, 44, 0.48) 29px,
+      rgba(201, 138, 44, 0.48) 30.5px,
+      transparent 30.5px,
+      transparent 59px,
+      rgba(250, 245, 236, 0.22) 59px,
+      rgba(250, 245, 236, 0.22) 60px
+    ),
+    /* Bandas de verde abeto entrelazadas (ciclo 60px) */
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 20px,
+      rgba(22, 56, 43, 0.68) 20px,
+      rgba(22, 56, 43, 0.68) 41px,
+      transparent 41px,
+      transparent 60px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 20px,
+      rgba(22, 56, 43, 0.68) 20px,
+      rgba(22, 56, 43, 0.68) 41px,
+      transparent 41px,
+      transparent 60px
+    ),
+    /* Variación carmesí de base (ciclo 60px) */
+    repeating-linear-gradient(
+      90deg,
+      rgba(127, 29, 29, 0.55) 0px,
+      rgba(127, 29, 29, 0.55) 14px,
+      transparent 14px,
+      transparent 60px
+    );
+}
+
+@media (min-width: 768px) {
+  .fondo-papel-calido {
+    background-attachment: fixed;
+  }
+}
+
+@keyframes caida-nieve {
+  0% {
+    transform: translate3d(0, -6vh, 0);
+    opacity: 0;
+  }
+  6% {
+    opacity: var(--copo-opacidad, 0.7);
+  }
+  50% {
+    transform: translate3d(var(--copo-deriva, 20px), 52vh, 0);
+    opacity: var(--copo-opacidad, 0.7);
+  }
+  94% {
+    opacity: var(--copo-opacidad, 0.7);
+  }
+  100% {
+    transform: translate3d(calc(var(--copo-deriva, 20px) * -0.6), 108vh, 0);
+    opacity: 0;
+  }
+}
+
+.copo-nieve {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 35% 35%,
+    #ffffff 0%,
+    rgba(241, 245, 249, 0.92) 55%,
+    rgba(203, 213, 225, 0.45) 100%
+  );
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+  will-change: transform, opacity;
+  animation: caida-nieve var(--copo-duracion, 18s) linear var(--copo-retraso, 0s) infinite;
+}
+
+@keyframes saludo-santa {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-14deg);
+  }
+  40% {
+    transform: rotate(10deg);
+  }
+  60% {
+    transform: rotate(-10deg);
+  }
+  80% {
+    transform: rotate(6deg);
+  }
+}
+
+.santa-mano {
+  transform-box: view-box;
+  transform-origin: 52px 50px;
+  animation: saludo-santa 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capa-nieve {
+    display: none;
+  }
+
+  .santa-mano {
+    animation: none;
+  }
+}
