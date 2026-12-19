@@ -19,6 +19,7 @@ interface CartaGuardada {
   ciudad: string;
   carta?: string;
   respuesta: RespuestaSanta;
+  imagenFondo?: string;
   creadaEn: string;
 }
 
@@ -68,6 +69,20 @@ function formatearFecha(iso: string): string {
   } catch {
     return '';
   }
+}
+
+function renderizarTextoConNegritas(texto: string) {
+  const partes = texto.split(/(\*\*[^*]+\*\*)/g);
+  return partes.map((parte, indice) => {
+    if (parte.startsWith('**') && parte.endsWith('**') && parte.length > 4) {
+      return (
+        <strong key={indice} className="font-bold text-tinta">
+          {parte.slice(2, -2)}
+        </strong>
+      );
+    }
+    return parte;
+  });
 }
 
 export default function HomePage() {
@@ -152,6 +167,7 @@ export default function HomePage() {
 
       const data = (await res.json()) as {
         respuesta?: string;
+        imagenFondo?: string;
         carta?: CartaGuardada;
         error?: string;
         errores?: Record<string, string>;
@@ -170,9 +186,14 @@ export default function HomePage() {
           typeof data.respuesta === 'string'
             ? data.respuesta
             : data.carta!.respuesta.cuerpo;
+        const imagenFondo =
+          typeof data.imagenFondo === 'string'
+            ? data.imagenFondo
+            : data.carta?.imagenFondo;
         const cartaParaMostrar: CartaGuardada = data.carta
           ? {
               ...data.carta,
+              imagenFondo,
               respuesta: {
                 ...data.carta.respuesta,
                 cuerpo: textoRespuesta,
@@ -183,6 +204,7 @@ export default function HomePage() {
               nombre: nombreLimpio,
               ciudad: ciudadLimpia,
               carta: cartaLimpia,
+              imagenFondo,
               creadaEn: new Date().toISOString(),
               respuesta: {
                 id: `resp-${Date.now()}`,
@@ -565,8 +587,25 @@ export default function HomePage() {
                   </div>
                 ) : cartaActiva ? (
                   <article className="postal-sello shadow-card">
-                    <div className="bg-lino-card border border-dashed border-laton/40 p-6 sm:p-8">
-                      {/* Cabecera de la postal */}
+                    <div className="relative overflow-hidden bg-lino-card border border-dashed border-laton/40 p-6 sm:p-8">
+                      {cartaActiva.imagenFondo ? (
+                        <>
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
+                            style={{
+                              backgroundImage: `url(${cartaActiva.imagenFondo})`,
+                            }}
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-lino-card/75 via-lino-card/65 to-lino-card/85"
+                          />
+                        </>
+                      ) : null}
+
+                      <div className="relative z-10">
+                        {/* Cabecera de la postal */}
                       <div className="flex flex-col-reverse sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-dashed border-lino-border pb-5">
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-laton">
@@ -606,8 +645,10 @@ export default function HomePage() {
                         <h3 className="font-hand text-3xl sm:text-[2.1rem] font-bold leading-tight text-arandano">
                           {cartaActiva.respuesta.saludo}
                         </h3>
-                        <p className="font-hand text-[1.4rem] sm:text-[1.55rem] font-medium leading-[1.45] text-tinta">
-                          {cartaActiva.respuesta.cuerpo}
+                        <p className="font-hand text-[1.4rem] sm:text-[1.55rem] font-medium leading-[1.45] text-tinta whitespace-pre-line">
+                          {renderizarTextoConNegritas(
+                            cartaActiva.respuesta.cuerpo
+                          )}
                         </p>
                         <div className="pt-3">
                           <p className="font-hand text-xl sm:text-2xl font-medium text-tinta-muted">
@@ -619,17 +660,18 @@ export default function HomePage() {
                         </div>
                       </div>
 
-                      {/* Resumen de la carta enviada */}
-                      {cartaActiva.carta ? (
-                        <div className="mt-7 rounded-xl border border-lino-border bg-lino-soft/60 px-4 py-3.5">
-                          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-tinta-muted">
-                            Tu carta recibida
-                          </p>
-                          <p className="mt-1.5 text-sm italic text-tinta leading-relaxed">
-                            &ldquo;{cartaActiva.carta}&rdquo;
-                          </p>
-                        </div>
-                      ) : null}
+                        {/* Resumen de la carta enviada */}
+                        {cartaActiva.carta ? (
+                          <div className="mt-7 rounded-xl border border-lino-border bg-lino-soft/75 backdrop-blur-[2px] px-4 py-3.5">
+                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-tinta-muted">
+                              Tu carta recibida
+                            </p>
+                            <p className="mt-1.5 text-sm italic text-tinta leading-relaxed">
+                              &ldquo;{cartaActiva.carta}&rdquo;
+                            </p>
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
                   </article>
                 ) : (
@@ -715,7 +757,7 @@ export default function HomePage() {
                             </span>
                           </div>
                           <p className="mt-2 text-sm text-tinta-muted line-clamp-2 leading-relaxed">
-                            {item.respuesta}
+                            {renderizarTextoConNegritas(item.respuesta)}
                           </p>
                           <p className="mt-2.5 text-xs font-semibold text-arandano">
                             Ver postal de Santa →

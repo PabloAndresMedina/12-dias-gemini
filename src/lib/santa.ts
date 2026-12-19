@@ -22,6 +22,7 @@ export interface CartaGuardada {
   ciudad: string;
   carta: string;
   respuesta: RespuestaSanta;
+  imagenFondo?: string;
   creadaEn: string;
 }
 

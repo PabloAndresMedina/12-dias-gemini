@@ -14,6 +14,7 @@ import {
 } from '@/lib/santa';
 
 const MODELO_GEMINI = 'gemini-3.8-flash';
+const MODELO_IMAGEN = 'gemini-2.5-flash-image';
 const PROYECTO_GCP = process.env.GOOGLE_CLOUD_PROJECT || 'gdp-event-24mavq';
 const UBICACION_VERTEX = 'global';
 
@@ -95,8 +96,9 @@ export async function POST(request: Request) {
   try {
     const prompt = [
       `Eres Santa Claus respondiendo desde tu taller en el Polo Norte.`,
-      `Responde en español, con tono cálido, mágico, cercano y navideño, en 1 o 2 párrafos breves (máximo 120 palabras).`,
+      `Responde en español, con tono cálido, mágico, cercano y navideño, en 1 o 2 párrafos breves (máximo 150 palabras).`,
       `Menciona a ${nombre}, su ciudad (${ciudad}) y responde específicamente a lo que escribió en su carta.`,
+      `Incluye de forma natural una frase motivacional célebre de algún personaje histórico positivo (con su autor) que se relacione con el deseo, sentimiento o tema de la carta, y resáltala en negritas usando doble asterisco (**frase — Autor**).`,
       `No incluyas saludo inicial ni firma final, solo el cuerpo de la respuesta.`,
       ``,
       `Nombre: ${nombre}`,
@@ -104,12 +106,34 @@ export async function POST(request: Request) {
       `Carta: ${carta}`,
     ].join('\n');
 
-    const resultado = await ai.models.generateContent({
-      model: MODELO_GEMINI,
-      contents: prompt,
-    });
+    const promptImagen = [
+      `Ilustración artística emotiva, cálida y conmovedora en acuarela suave de cuento navideño clásico, sin texto, sin letras ni palabras.`,
+      `Escena tierna, nostálgica y esperanzadora con luz dorada de velas o chimenea, inspirada en este mensaje navideño desde ${ciudad}:`,
+      carta,
+    ].join(' ');
 
-    const respuesta = resultado.text?.trim();
+    const [resultadoTexto, resultadoImagen] = await Promise.allSettled([
+      ai.models.generateContent({
+        model: MODELO_GEMINI,
+        contents: prompt,
+      }),
+      ai.models.generateContent({
+        model: MODELO_IMAGEN,
+        contents: promptImagen,
+        config: {
+          responseModalities: ['IMAGE'],
+          imageConfig: {
+            aspectRatio: '4:3',
+          },
+        },
+      }),
+    ]);
+
+    if (resultadoTexto.status === 'rejected') {
+      throw resultadoTexto.reason;
+    }
+
+    const respuesta = resultadoTexto.value.text?.trim();
     if (!respuesta) {
       return NextResponse.json(
         { error: 'Santa no pudo escribir su respuesta en este momento. Inténtalo de nuevo.' },
@@ -117,7 +141,25 @@ export async function POST(request: Request) {
       );
     }
 
+    let imagenFondo: string | undefined;
+    if (resultadoImagen.status === 'fulfilled') {
+      const partes = resultadoImagen.value.candidates?.[0]?.content?.parts ?? [];
+      const parteImagen = partes.find((p) => p.inlineData?.data);
+      if (parteImagen?.inlineData?.data) {
+        const mime = parteImagen.inlineData.mimeType || 'image/png';
+        imagenFondo = `data:${mime};base64,${parteImagen.inlineData.data}`;
+      }
+    } else {
+      console.error(
+        'Error al generar imagen de fondo con Gemini Image (se mostrará la postal sin fondo personalizado):',
+        resultadoImagen.reason
+      );
+    }
+
     const cartaGuardada = guardarCarta({ nombre, ciudad, carta }, respuesta);
+    if (imagenFondo) {
+      cartaGuardada.imagenFondo = imagenFondo;
+    }
 
     try {
       const db = obtenerFirestore();
@@ -139,6 +181,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         respuesta,
+        imagenFondo,
         carta: cartaGuardada,
       },
       { status: 201 }
